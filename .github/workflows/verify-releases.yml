@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     paths: ['.github/workflows/verify-releases.yml']
-permissions: {}
+permissions:
+  contents: read
 concurrency:
   group: verify-android-releases
   cancel-in-progress: false
@@ -15,6 +16,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - name: Verify the locked Android release records, signed APKs and corresponding source archives
+        env:
+          RELEASE_READ_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           python3 -IB - <<'VELLIVEX'
@@ -25,8 +28,7 @@ jobs:
           from pathlib import Path
           import re
           import subprocess
-
-
+          import urllib.request
           import zipfile
 
           REPO = os.environ["GITHUB_REPOSITORY"]
@@ -95,7 +97,7 @@ jobs:
                   require(hashlib.sha256(checker).hexdigest()=="8d612ba1eb2712ceb1238852b6abbf0b8925409fe8bd0d6f0cbac2a1009555f5","Update checker")
               print("Alpha",number,"verified APK",apk_spec[2],"bytes",apk_spec[3],"and source",source_spec[2],"bytes",source_spec[3],flush=True)
               sdk = Path(os.environ["ANDROID_HOME"]) / "build-tools"
-              # Check the final installer with official Android build-tools before publishing.
+              # Check the final installer with official Android build-tools without signing or publishing.
               tools = sdk / "36.0.0"
               require((tools / "apksigner").is_file(), "Android SDK build-tools 36.0.0 required")
               print("Android SDK build-tools", tools.name, flush=True)
@@ -134,7 +136,14 @@ jobs:
           def verify_file(spec):
               tag, name, size, digest = spec
               url="https://api.github.com/"+BASE+"/releases/tags/"+tag
-              item=json.loads(run("curl","--proto","=https","--max-time","40","-fsS","--retry","3",url))
+              # Only send the job's read token to the API for this fixed repository.
+              class NoRedirect(urllib.request.HTTPRedirectHandler):
+                  def redirect_request(self, *args):
+                      raise RuntimeError("Redirect refused for the release metadata request")
+              require(REPO == "VellivexSecure/messenger-android", "Unexpected repository")
+              req=urllib.request.Request(url,headers={"Accept":"application/vnd.github+json","Authorization":"Bearer "+TOKEN})
+              with urllib.request.build_opener(NoRedirect()).open(req,timeout=40) as response:
+                  item=json.load(response)
               require(item["target_commitish"]=="310fe82828b1ba80eb763d74b79eddf5045967b5","Unexpected release commit")
               asset=matches(item,spec,False)
               payload=downloaded(asset["browser_download_url"])
@@ -146,6 +155,7 @@ jobs:
               print("Public download verified",tag,name,size,digest,flush=True)
 
           if __name__=="__main__":
+              TOKEN=os.environ.pop("RELEASE_READ_TOKEN")
               for row in FILES:
                   verify_file(row)
               for number,index in ((61,0),(65,2)):
