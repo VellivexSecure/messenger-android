@@ -1,5 +1,11 @@
 # Vellivex Messenger for Android and GrapheneOS
 
+**[Get the latest test releases](https://github.com/VellivexSecure/android-downloads/releases)** · [Read the installation guides](https://www.vellivex.com/blog)
+
+This repository keeps the original signed installers and source for Alpha 61 and 65.
+
+## Alpha 65 archive
+
 **[Download Alpha 65 for Android and GrapheneOS](https://github.com/VellivexSecure/messenger-android/releases/download/messenger-v0.1.0-alpha65/Vellivex-Messenger-0.1.0-alpha65-universal.apk)**
 
 Signed test APK for Android 8 or later on ARM64 or x86-64. Use test accounts and fictional messages.
