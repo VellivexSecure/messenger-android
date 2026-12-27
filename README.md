@@ -1,10 +1,10 @@
 # Vellivex Messenger for Android and GrapheneOS
 
-**[Download Alpha 65 for Android and GrapheneOS](https://github.com/VellivexSecure/android-downloads/releases/download/messenger-v0.1.0-alpha65/Vellivex-Messenger-0.1.0-alpha65-universal.apk)**
+**[Download Alpha 65 for Android and GrapheneOS](https://github.com/VellivexSecure/messenger-android/releases/download/messenger-v0.1.0-alpha65/Vellivex-Messenger-0.1.0-alpha65-universal.apk)**
 
 Signed test APK for Android 8 or later on ARM64 or x86-64. Use test accounts and fictional messages.
 
-[Installation guide](https://www.vellivex.com/blog/messenger-alpha65-android-download) · [Release notes and checksums](https://github.com/VellivexSecure/android-downloads/releases/tag/messenger-v0.1.0-alpha65) · [All releases](https://github.com/VellivexSecure/android-downloads/releases)
+[Installation guide](https://www.vellivex.com/blog/messenger-alpha65-android-download) · [Release notes and checksums](https://github.com/VellivexSecure/messenger-android/releases/tag/messenger-v0.1.0-alpha65) · [All releases](https://github.com/VellivexSecure/messenger-android/releases)
 
 ## Updating Messenger
 
@@ -14,7 +14,7 @@ Alpha 65 adds a private outbox, call and alert checks, and shared plans. Some fe
 
 ## Source and notices
 
-[Messenger Alpha 65 source ZIP](https://github.com/VellivexSecure/android-downloads/releases/download/source-v0.1.0-alpha65/V-Security-Source.zip) · [Element Call widget](https://github.com/element-hq/element-call/tree/b4dd44bd78c1296fb8c28519bfc41cb488d636fd) · [libsignal](https://github.com/signalapp/libsignal/tree/v0.110.0)
+[Messenger Alpha 65 source ZIP](https://github.com/VellivexSecure/messenger-android/releases/download/source-v0.1.0-alpha65/V-Security-Source.zip) · [Element Call widget](https://github.com/element-hq/element-call/tree/b4dd44bd78c1296fb8c28519bfc41cb488d636fd) · [libsignal](https://github.com/signalapp/libsignal/tree/v0.110.0)
 
 The ZIP includes the project licences, notices and Matrix SDK changes. Use the APK to install Messenger.
 
