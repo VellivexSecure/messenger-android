@@ -1,81 +1,66 @@
-name: Verify Vellivex Android Alpha 61 and Alpha 65
+name: Verify signed Vellivex Android downloads
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ['.github/workflows/verify-releases.yml']
-  workflow_dispatch:
 permissions: {}
 concurrency:
   group: verify-android-releases
   cancel-in-progress: false
 jobs:
   verify:
-    if: >-
-      github.event.repository.id == 1513788389 &&
-      github.ref == 'refs/heads/main' &&
-      github.actor == 'VellivexMessenger' &&
-      (github.event_name == 'workflow_dispatch' || github.repository == 'VellivexSecure/messenger-android')
+    if: github.event.repository.id == 1513788389 && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    permissions:
-      contents: write
+    timeout-minutes: 12
     steps:
-      - name: Prepare the fixed release verifier
+      - name: Verify the locked Android release records, signed APKs and corresponding source archives
         shell: bash
         run: |
-          cat > verify.py <<'VELLIVEX'
-          """Verify and publish the two signed Android test builds. Never sign or rebuild."""
+          python3 -IB - <<'VELLIVEX'
+          """Read-only verification of archived signed releases and their sources."""
           import hashlib
           import json
           import os
           from pathlib import Path
           import re
           import subprocess
-          import sys
-          import time
+
+
           import zipfile
 
           REPO = os.environ["GITHUB_REPOSITORY"]
           PROJECT = "https://github.com/" + REPO
           BASE = "repos/" + REPO
           BOT = "github-actions[bot]"
-          CHANNEL = "VellivexSecure/android-downloads"
+
           CERT = "3aac05cadcd0cb90dff2474118586d537ce45cf177f237aa90a84a6ed3400df2"
           FILES = [
             [
               "source-v0.1.0-alpha61",
               "V-Security-Source.zip",
               5576221,
-              "56e56015e0bb155606c12913a509fe0999b2a631cb148297cbed543735a937cd",
-              "Source for Vellivex Messenger Alpha 61",
-              "The exact corresponding source archive for the Android Alpha 61 test build. This ZIP is for review and development. It does not install on a phone.\n\nRead LICENSE, NOTICE and apps/messenger/NOTICE in the archive. The Matrix SDK source pins and local changes are in apps/messenger/sdk.\n\n[Element Call widget source and build instructions](https://github.com/element-hq/element-call/tree/b4dd44bd78c1296fb8c28519bfc41cb488d636fd) · [libsignal source](https://github.com/signalapp/libsignal/tree/v0.110.0)\n\nSHA-256 for V-Security-Source.zip\n`56e56015e0bb155606c12913a509fe0999b2a631cb148297cbed543735a937cd`"
+              "56e56015e0bb155606c12913a509fe0999b2a631cb148297cbed543735a937cd"
             ],
             [
               "messenger-v0.1.0-alpha61",
               "Vellivex-Messenger-0.1.0-alpha61-universal.apk",
               155537794,
-              "f3cff0f45574974009d01aa87a7935142f86768b7d431d35d346f9a70bdc1e88",
-              "Vellivex Messenger Alpha 61 for Android",
-              "**Android and GrapheneOS test build** · Android 8 or later · ARM64 and x86-64\n\n[Download the signed Alpha 61 APK](https://github.com/VellivexSecure/android-downloads/releases/download/messenger-v0.1.0-alpha61/Vellivex-Messenger-0.1.0-alpha61-universal.apk)\n\nAlpha 61 changes where Messenger checks for future Android test updates. The app checks release and file details before offering an update. Android still asks you to confirm installation.\n\nFor Alpha 59 or 60, install this file manually over the existing app once. Back up first, keep your recovery information and stay signed in. Choose **Update**. Stop if Android asks you to uninstall Messenger or clear data. Use disposable test accounts and fictional messages. Upgrades were tested with empty emulator profiles. Retention of conversations on real phones still needs testing.\n\nPackage `com.vellivex.messenger.alpha` · version code 61 · 155,537,794 bytes\n\nAPK SHA-256\n`f3cff0f45574974009d01aa87a7935142f86768b7d431d35d346f9a70bdc1e88`\n\nSigning certificate SHA-256\n`3aac05cadcd0cb90dff2474118586d537ce45cf177f237aa90a84a6ed3400df2`\n\n[Corresponding source and notices](https://github.com/VellivexSecure/android-downloads/releases/download/source-v0.1.0-alpha61/V-Security-Source.zip) · [Element Call widget source](https://github.com/element-hq/element-call/tree/b4dd44bd78c1296fb8c28519bfc41cb488d636fd) · [libsignal source](https://github.com/signalapp/libsignal/tree/v0.110.0)"
+              "f3cff0f45574974009d01aa87a7935142f86768b7d431d35d346f9a70bdc1e88"
             ],
             [
               "source-v0.1.0-alpha65",
               "V-Security-Source.zip",
               6327648,
-              "819406f23090f64016b2d817c5813c0485846d75d439c2726a5170ce0edfbf0d",
-              "Source for Vellivex Messenger Alpha 65",
-              "The exact corresponding source archive for the Android Alpha 65 test build. This ZIP is for review and development. It does not install on a phone.\n\nRead LICENSE, NOTICE and apps/messenger/NOTICE in the archive. The Matrix SDK source pins and local changes are in apps/messenger/sdk.\n\n[Element Call widget source and build instructions](https://github.com/element-hq/element-call/tree/b4dd44bd78c1296fb8c28519bfc41cb488d636fd) · [libsignal source](https://github.com/signalapp/libsignal/tree/v0.110.0)\n\nSHA-256 for V-Security-Source.zip\n`819406f23090f64016b2d817c5813c0485846d75d439c2726a5170ce0edfbf0d`"
+              "819406f23090f64016b2d817c5813c0485846d75d439c2726a5170ce0edfbf0d"
             ],
             [
               "messenger-v0.1.0-alpha65",
               "Vellivex-Messenger-0.1.0-alpha65-universal.apk",
               156045698,
-              "6f783cb6d5871292abb43eb78c4470ef0cbbd8867070e87e0bc187daab1451e3",
-              "Vellivex Messenger Alpha 65 for Android",
-              "**Android and GrapheneOS test build** · Android 8 or later · ARM64 and x86-64\n\n[Download the signed Alpha 65 APK](https://github.com/VellivexSecure/android-downloads/releases/download/messenger-v0.1.0-alpha65/Vellivex-Messenger-0.1.0-alpha65-universal.apk)\n\nAlpha 65 adds a private outbox, ring and alert checks, group plans, and more controls for sharing media. One-hour introductions and seven-day enquiry links require a separate service update.\n\nBack up your test chats first, keep the recovery details and open the APK over your existing installation. Choose **Update**. Stop if Android asks you to uninstall Messenger or clear data. Alpha 59 and 60 require a manual update to switch download channels. Use test accounts and fictional messages. Upgrades with existing conversations, background ringing and battery use still need real-phone testing.\n\nPackage `com.vellivex.messenger.alpha` · version code 65 · 156,045,698 bytes\n\nAPK SHA-256\n`6f783cb6d5871292abb43eb78c4470ef0cbbd8867070e87e0bc187daab1451e3`\n\nSigning certificate SHA-256\n`3aac05cadcd0cb90dff2474118586d537ce45cf177f237aa90a84a6ed3400df2`\n\n[Corresponding source and notices](https://github.com/VellivexSecure/android-downloads/releases/download/source-v0.1.0-alpha65/V-Security-Source.zip) · [Element Call widget source](https://github.com/element-hq/element-call/tree/b4dd44bd78c1296fb8c28519bfc41cb488d636fd) · [libsignal source](https://github.com/signalapp/libsignal/tree/v0.110.0)"
+              "6f783cb6d5871292abb43eb78c4470ef0cbbd8867070e87e0bc187daab1451e3"
             ]
           ]
-          TAGS = {row[0] for row in FILES}
 
           def require(value, message):
               if not value:
@@ -83,13 +68,6 @@ jobs:
 
           def run(*args):
               return subprocess.check_output(args)
-
-          def api(path, data=None):
-              cmd = ["gh", "api", BASE + path]
-              if data is None:
-                  return json.loads(run(*cmd))
-              method = "POST" if path == "/releases" else "PATCH"
-              return json.loads(subprocess.check_output(cmd + ["-X", method, "--input", "-"], input=json.dumps(data).encode()))
 
           def verify_bytes(payload, length, digest):
               require(len(payload) == length and hashlib.sha256(payload).hexdigest() == digest, "File integrity mismatch")
@@ -152,96 +130,24 @@ jobs:
               return asset
 
 
-          def existing():
-              releases = api("/releases?per_page=100")
-              require(len(releases)<=4 and all(item["tag_name"] in TAGS for item in releases),"Review target")
-              return releases
 
-          def publish(spec, title, notes):
-              tag,name,size,digest = spec
-              found = [r for r in existing() if r["tag_name"] == tag]
-              require(len(found) <= 1, "Ambiguous release")
-              if found:
-                  release = found[0]
-                  if not release["draft"]:
-                      matches(release,spec,False)
-                      print("Already published and verified", tag)
-                      return
-                  require(release["author"]["login"] == BOT and release["target_commitish"] == os.environ["GITHUB_SHA"]
-                          and release["body"].strip() == notes.strip() and release["prerelease"] is True, "Other draft")
-              else:
-                  require(not run("git","ls-remote","--tags",PROJECT+".git","refs/tags/"+tag).strip(), "Tag exists")
-                  release = api("/releases",dict(tag_name=tag,name=title,body=notes,draft=True,prerelease=True,
-                                                make_latest="false",target_commitish=os.environ["GITHUB_SHA"]))
-              path = "/releases/"+str(int(release["id"]))
-              if not release["assets"]:
-                  run("gh","release","upload",tag,str(where(spec)),"--repo",REPO)
-              staged = api(path)
-              asset = matches(staged,spec,True)
-              require(staged["target_commitish"] == os.environ["GITHUB_SHA"] and staged["body"].strip() == notes.strip(), "Draft changed")
-              raw = run("gh","api","-H","Accept: application/octet-stream",BASE+"/releases/assets/"+str(int(asset["id"])))
-              verify_bytes(raw,size,digest)
-              print("Verified draft by downloading all bytes",tag,flush=True)
-              api(path,dict(draft=False,prerelease=True,make_latest="false"))
-              for attempt in range(12):
-                  live = api(path)
-                  if live.get("immutable") is True:
-                      break
-                  time.sleep(5)
-              matches(live,spec,False)
-              print("Confirmed immutable publication",live["html_url"],flush=True)
-
-
-          def public(repo,stage=False):
-              for attempt in range(16):
-                  data=run("curl","--proto","=https","-fsS","--retry","3","-A","Vellivex-Android","-H","Accept: application/vnd.github+json","https://api.github.com/repos/"+repo+"/releases?per_page=20")
-                  feed=json.loads(data)
-                  if TAGS <= {r["tag_name"] for r in feed}:
-                      break
-                  time.sleep(5)
-              require(len(data)<=524288 and len(feed)==4,"Unexpected feed")
-              for row in FILES:
-                  spec=row[:4]
-                  found=[r for r in feed if r["tag_name"]==spec[0]]
-                  require(len(found)==1,"Missing or duplicated release")
-                  asset=matches(found[0],spec,False,"https://github.com/"+repo)
-                  raw=downloaded(asset["browser_download_url"])
-                  verify_bytes(raw,*spec[2:])
-                  if stage:
-                      path=where(spec)
-                      path.parent.mkdir(exist_ok=True)
-                      with path.open("xb") as dest:
-                          dest.write(raw)
-                  print("Verified public metadata and all downloaded bytes",spec[0],spec[1],spec[2],spec[3],flush=True)
-              print("Verified both Android versions and sources on",repo,flush=True)
-
-          def main():
-              require(REPO in [CHANNEL,"VellivexSecure/messenger-android"] and os.environ["GITHUB_REF"]=="refs/heads/main","Unexpected destination")
-              mode=sys.argv[1]
-              if mode=="prepare":
-                  public(CHANNEL,True)
-                  for n,i in ((61,0),(65,2)):
-                      validate_files(n,FILES[i],FILES[i+1])
-              elif mode=="publish":
-                  require(REPO=="VellivexSecure/messenger-android","Initial publication only")
-                  for row in FILES:
-                      verify_bytes(where(row).read_bytes(),*row[2:4])
-                  for row in FILES:
-                      publish(row[:4],row[4],row[5])
-              elif mode=="check":
-                  public(REPO)
-              else:
-                  raise ValueError("Unknown operation")
+          def verify_file(spec):
+              tag, name, size, digest = spec
+              url="https://api.github.com/"+BASE+"/releases/tags/"+tag
+              item=json.loads(run("curl","--proto","=https","--max-time","40","-fsS","--retry","3",url))
+              require(item["target_commitish"]=="310fe82828b1ba80eb763d74b79eddf5045967b5","Unexpected release commit")
+              asset=matches(item,spec,False)
+              payload=downloaded(asset["browser_download_url"])
+              verify_bytes(payload,size,digest)
+              path=where(spec)
+              path.parent.mkdir(exist_ok=True)
+              with path.open("xb") as f:
+                  f.write(payload)
+              print("Public download verified",tag,name,size,digest,flush=True)
 
           if __name__=="__main__":
-              main()
+              for row in FILES:
+                  verify_file(row)
+              for number,index in ((61,0),(65,2)):
+                  validate_files(number,FILES[index],FILES[index+1])
           VELLIVEX
-      - name: Verify signed APKs, SDK signatures, package identities and source archives
-        run: python3 -IB verify.py prepare
-      - name: Publish the verified files once on the new channel
-        if: github.event_name == 'push' && github.repository == 'VellivexSecure/messenger-android'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -IB verify.py publish
-      - name: Re-download all four immutable assets anonymously and verify the feed
-        run: python3 -IB verify.py check
